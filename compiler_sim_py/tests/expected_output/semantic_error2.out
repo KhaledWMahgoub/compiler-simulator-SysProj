@@ -1,0 +1,58 @@
+
+================ SOURCE FILE: tests/semantic_error2.c ================
+int x = 5;
+float x = 2.5;
+
+
+================ PHASE 1: TOKEN STREAM ================
+[1:1]  KW_INT  'int'
+[1:5]  ID  'x'
+[1:7]  ASSIGN  '='
+[1:9]  NUM_INT  '5'
+[1:10]  SEMI  ';'
+[2:1]  KW_FLOAT  'float'
+[2:7]  ID  'x'
+[2:9]  ASSIGN  '='
+[2:11]  NUM_FLOAT  '2.5'
+[2:14]  SEMI  ';'
+
+================ PHASE 1: LEXICAL ERRORS ================
+(none)
+
+================ PHASE 2: LEFT-MOST DERIVATION ================
+Program -> Stmt-List    =>    Stmt-List
+Stmt-List -> Stmt Stmt-List    =>    Stmt Stmt-List
+Stmt -> Decl-Stmt    =>    Decl-Stmt Stmt-List
+Decl-Stmt -> Type id Decl-Tail ;    =>    Type id Decl-Tail ; Stmt-List
+Type -> int    =>    int id Decl-Tail ; Stmt-List
+Decl-Tail -> = Expr    =>    int id = Expr ; Stmt-List
+Expr -> Term Expr'    =>    int id = Term Expr' ; Stmt-List
+Term -> Factor Term'    =>    int id = Factor Term' Expr' ; Stmt-List
+Factor -> num    =>    int id = num Term' Expr' ; Stmt-List
+Term' -> ε    =>    int id = num Expr' ; Stmt-List
+Expr' -> ε    =>    int id = num ; Stmt-List
+Stmt-List -> Stmt Stmt-List    =>    int id = num ; Stmt Stmt-List
+Stmt -> Decl-Stmt    =>    int id = num ; Decl-Stmt Stmt-List
+Decl-Stmt -> Type id Decl-Tail ;    =>    int id = num ; Type id Decl-Tail ; Stmt-List
+Type -> float    =>    int id = num ; float id Decl-Tail ; Stmt-List
+Decl-Tail -> = Expr    =>    int id = num ; float id = Expr ; Stmt-List
+Expr -> Term Expr'    =>    int id = num ; float id = Term Expr' ; Stmt-List
+Term -> Factor Term'    =>    int id = num ; float id = Factor Term' Expr' ; Stmt-List
+Factor -> num    =>    int id = num ; float id = num Term' Expr' ; Stmt-List
+Term' -> ε    =>    int id = num ; float id = num Expr' ; Stmt-List
+Expr' -> ε    =>    int id = num ; float id = num ; Stmt-List
+Stmt-List -> ε    =>    int id = num ; float id = num ;
+
+================ PHASE 2: SYNTAX ERRORS ================
+(none) -- input is syntactically valid.
+
+================ PHASE 2: PARSED PROGRAM (AST) ================
+int x = 5;    [line 1]
+float x = 2.5;    [line 2]
+
+================ PHASE 3: SYMBOL TABLE ================
+name: x   type: int   declared at line 1
+
+================ PHASE 3: SEMANTIC ERRORS ================
+[Duplicate Declaration] Line 2, Col 1: Identifier 'x' is already declared (first declared at line 1)
+

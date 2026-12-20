@@ -1,0 +1,53 @@
+
+================ SOURCE FILE: tests/syntax_error3.c ================
+for (int i = 0 i < 10; i = i + 1) {
+    i = i;
+}
+
+
+================ PHASE 1: TOKEN STREAM ================
+[1:1]  KW_FOR  'for'
+[1:5]  LPAREN  '('
+[1:6]  KW_INT  'int'
+[1:10]  ID  'i'
+[1:12]  ASSIGN  '='
+[1:14]  NUM_INT  '0'
+[1:16]  ID  'i'
+[1:18]  LT  '<'
+[1:20]  NUM_INT  '10'
+[1:22]  SEMI  ';'
+[1:24]  ID  'i'
+[1:26]  ASSIGN  '='
+[1:28]  ID  'i'
+[1:30]  PLUS  '+'
+[1:32]  NUM_INT  '1'
+[1:33]  RPAREN  ')'
+[1:35]  LBRACE  '{'
+[2:5]  ID  'i'
+[2:7]  ASSIGN  '='
+[2:9]  ID  'i'
+[2:10]  SEMI  ';'
+[3:1]  RBRACE  '}'
+
+================ PHASE 1: LEXICAL ERRORS ================
+(none)
+
+================ PHASE 2: LEFT-MOST DERIVATION ================
+Program -> Stmt-List    =>    Stmt-List
+Stmt-List -> Stmt Stmt-List    =>    Stmt Stmt-List
+Stmt -> For-Stmt    =>    For-Stmt Stmt-List
+For-Stmt -> for ( For-Init ; Rel-Expr ; For-Update ) Block    =>    for ( For-Init ; Rel-Expr ; For-Update ) Block Stmt-List
+For-Init -> Decl-Stmt-NoSemi    =>    for ( Decl-Stmt-NoSemi ; Rel-Expr ; For-Update ) Block Stmt-List
+Decl-Stmt-NoSemi -> Type id Decl-Tail    =>    for ( Type id Decl-Tail ; Rel-Expr ; For-Update ) Block Stmt-List
+Type -> int    =>    for ( int id Decl-Tail ; Rel-Expr ; For-Update ) Block Stmt-List
+Decl-Tail -> = Expr    =>    for ( int id = Expr ; Rel-Expr ; For-Update ) Block Stmt-List
+Expr -> Term Expr'    =>    for ( int id = Term Expr' ; Rel-Expr ; For-Update ) Block Stmt-List
+Term -> Factor Term'    =>    for ( int id = Factor Term' Expr' ; Rel-Expr ; For-Update ) Block Stmt-List
+Factor -> num    =>    for ( int id = num Term' Expr' ; Rel-Expr ; For-Update ) Block Stmt-List
+Term' -> ε    =>    for ( int id = num Expr' ; Rel-Expr ; For-Update ) Block Stmt-List
+Expr' -> ε    =>    for ( int id = num ; Rel-Expr ; For-Update ) Block Stmt-List
+
+================ PHASE 2: SYNTAX ERRORS ================
+Line 1, Col 16: Unexpected token 'i' (ID); expected ';'
+
+Syntax errors present -- stopping before semantic analysis.

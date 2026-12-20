@@ -1,0 +1,37 @@
+
+================ SOURCE FILE: tests/syntax_error1.c ================
+int x = 5
+int y = 10;
+
+
+================ PHASE 1: TOKEN STREAM ================
+[1:1]  KW_INT  'int'
+[1:5]  ID  'x'
+[1:7]  ASSIGN  '='
+[1:9]  NUM_INT  '5'
+[2:1]  KW_INT  'int'
+[2:5]  ID  'y'
+[2:7]  ASSIGN  '='
+[2:9]  NUM_INT  '10'
+[2:11]  SEMI  ';'
+
+================ PHASE 1: LEXICAL ERRORS ================
+(none)
+
+================ PHASE 2: LEFT-MOST DERIVATION ================
+Program -> Stmt-List    =>    Stmt-List
+Stmt-List -> Stmt Stmt-List    =>    Stmt Stmt-List
+Stmt -> Decl-Stmt    =>    Decl-Stmt Stmt-List
+Decl-Stmt -> Type id Decl-Tail ;    =>    Type id Decl-Tail ; Stmt-List
+Type -> int    =>    int id Decl-Tail ; Stmt-List
+Decl-Tail -> = Expr    =>    int id = Expr ; Stmt-List
+Expr -> Term Expr'    =>    int id = Term Expr' ; Stmt-List
+Term -> Factor Term'    =>    int id = Factor Term' Expr' ; Stmt-List
+Factor -> num    =>    int id = num Term' Expr' ; Stmt-List
+Term' -> ε    =>    int id = num Expr' ; Stmt-List
+Expr' -> ε    =>    int id = num ; Stmt-List
+
+================ PHASE 2: SYNTAX ERRORS ================
+Line 2, Col 1: Unexpected token 'int' (KW_INT); expected ';'
+
+Syntax errors present -- stopping before semantic analysis.

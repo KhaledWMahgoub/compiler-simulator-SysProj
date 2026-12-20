@@ -1,0 +1,166 @@
+
+================ SOURCE FILE: tests/valid1.c ================
+int x = 5;
+float y = 2.5;
+
+for (int i = 0; i < 10; i = i + 1) {
+    x = x * 2 + 1;
+    y = y + 0.5;
+}
+
+
+================ PHASE 1: TOKEN STREAM ================
+[1:1]  KW_INT  'int'
+[1:5]  ID  'x'
+[1:7]  ASSIGN  '='
+[1:9]  NUM_INT  '5'
+[1:10]  SEMI  ';'
+[2:1]  KW_FLOAT  'float'
+[2:7]  ID  'y'
+[2:9]  ASSIGN  '='
+[2:11]  NUM_FLOAT  '2.5'
+[2:14]  SEMI  ';'
+[4:1]  KW_FOR  'for'
+[4:5]  LPAREN  '('
+[4:6]  KW_INT  'int'
+[4:10]  ID  'i'
+[4:12]  ASSIGN  '='
+[4:14]  NUM_INT  '0'
+[4:15]  SEMI  ';'
+[4:17]  ID  'i'
+[4:19]  LT  '<'
+[4:21]  NUM_INT  '10'
+[4:23]  SEMI  ';'
+[4:25]  ID  'i'
+[4:27]  ASSIGN  '='
+[4:29]  ID  'i'
+[4:31]  PLUS  '+'
+[4:33]  NUM_INT  '1'
+[4:34]  RPAREN  ')'
+[4:36]  LBRACE  '{'
+[5:5]  ID  'x'
+[5:7]  ASSIGN  '='
+[5:9]  ID  'x'
+[5:11]  STAR  '*'
+[5:13]  NUM_INT  '2'
+[5:15]  PLUS  '+'
+[5:17]  NUM_INT  '1'
+[5:18]  SEMI  ';'
+[6:5]  ID  'y'
+[6:7]  ASSIGN  '='
+[6:9]  ID  'y'
+[6:11]  PLUS  '+'
+[6:13]  NUM_FLOAT  '0.5'
+[6:16]  SEMI  ';'
+[7:1]  RBRACE  '}'
+
+================ PHASE 1: LEXICAL ERRORS ================
+(none)
+
+================ PHASE 2: LEFT-MOST DERIVATION ================
+Program -> Stmt-List    =>    Stmt-List
+Stmt-List -> Stmt Stmt-List    =>    Stmt Stmt-List
+Stmt -> Decl-Stmt    =>    Decl-Stmt Stmt-List
+Decl-Stmt -> Type id Decl-Tail ;    =>    Type id Decl-Tail ; Stmt-List
+Type -> int    =>    int id Decl-Tail ; Stmt-List
+Decl-Tail -> = Expr    =>    int id = Expr ; Stmt-List
+Expr -> Term Expr'    =>    int id = Term Expr' ; Stmt-List
+Term -> Factor Term'    =>    int id = Factor Term' Expr' ; Stmt-List
+Factor -> num    =>    int id = num Term' Expr' ; Stmt-List
+Term' -> ε    =>    int id = num Expr' ; Stmt-List
+Expr' -> ε    =>    int id = num ; Stmt-List
+Stmt-List -> Stmt Stmt-List    =>    int id = num ; Stmt Stmt-List
+Stmt -> Decl-Stmt    =>    int id = num ; Decl-Stmt Stmt-List
+Decl-Stmt -> Type id Decl-Tail ;    =>    int id = num ; Type id Decl-Tail ; Stmt-List
+Type -> float    =>    int id = num ; float id Decl-Tail ; Stmt-List
+Decl-Tail -> = Expr    =>    int id = num ; float id = Expr ; Stmt-List
+Expr -> Term Expr'    =>    int id = num ; float id = Term Expr' ; Stmt-List
+Term -> Factor Term'    =>    int id = num ; float id = Factor Term' Expr' ; Stmt-List
+Factor -> num    =>    int id = num ; float id = num Term' Expr' ; Stmt-List
+Term' -> ε    =>    int id = num ; float id = num Expr' ; Stmt-List
+Expr' -> ε    =>    int id = num ; float id = num ; Stmt-List
+Stmt-List -> Stmt Stmt-List    =>    int id = num ; float id = num ; Stmt Stmt-List
+Stmt -> For-Stmt    =>    int id = num ; float id = num ; For-Stmt Stmt-List
+For-Stmt -> for ( For-Init ; Rel-Expr ; For-Update ) Block    =>    int id = num ; float id = num ; for ( For-Init ; Rel-Expr ; For-Update ) Block Stmt-List
+For-Init -> Decl-Stmt-NoSemi    =>    int id = num ; float id = num ; for ( Decl-Stmt-NoSemi ; Rel-Expr ; For-Update ) Block Stmt-List
+Decl-Stmt-NoSemi -> Type id Decl-Tail    =>    int id = num ; float id = num ; for ( Type id Decl-Tail ; Rel-Expr ; For-Update ) Block Stmt-List
+Type -> int    =>    int id = num ; float id = num ; for ( int id Decl-Tail ; Rel-Expr ; For-Update ) Block Stmt-List
+Decl-Tail -> = Expr    =>    int id = num ; float id = num ; for ( int id = Expr ; Rel-Expr ; For-Update ) Block Stmt-List
+Expr -> Term Expr'    =>    int id = num ; float id = num ; for ( int id = Term Expr' ; Rel-Expr ; For-Update ) Block Stmt-List
+Term -> Factor Term'    =>    int id = num ; float id = num ; for ( int id = Factor Term' Expr' ; Rel-Expr ; For-Update ) Block Stmt-List
+Factor -> num    =>    int id = num ; float id = num ; for ( int id = num Term' Expr' ; Rel-Expr ; For-Update ) Block Stmt-List
+Term' -> ε    =>    int id = num ; float id = num ; for ( int id = num Expr' ; Rel-Expr ; For-Update ) Block Stmt-List
+Expr' -> ε    =>    int id = num ; float id = num ; for ( int id = num ; Rel-Expr ; For-Update ) Block Stmt-List
+Rel-Expr -> Expr Rel-Op Expr    =>    int id = num ; float id = num ; for ( int id = num ; Expr Rel-Op Expr ; For-Update ) Block Stmt-List
+Expr -> Term Expr'    =>    int id = num ; float id = num ; for ( int id = num ; Term Expr' Rel-Op Expr ; For-Update ) Block Stmt-List
+Term -> Factor Term'    =>    int id = num ; float id = num ; for ( int id = num ; Factor Term' Expr' Rel-Op Expr ; For-Update ) Block Stmt-List
+Factor -> id    =>    int id = num ; float id = num ; for ( int id = num ; id Term' Expr' Rel-Op Expr ; For-Update ) Block Stmt-List
+Term' -> ε    =>    int id = num ; float id = num ; for ( int id = num ; id Expr' Rel-Op Expr ; For-Update ) Block Stmt-List
+Expr' -> ε    =>    int id = num ; float id = num ; for ( int id = num ; id Rel-Op Expr ; For-Update ) Block Stmt-List
+Rel-Op -> <    =>    int id = num ; float id = num ; for ( int id = num ; id < Expr ; For-Update ) Block Stmt-List
+Expr -> Term Expr'    =>    int id = num ; float id = num ; for ( int id = num ; id < Term Expr' ; For-Update ) Block Stmt-List
+Term -> Factor Term'    =>    int id = num ; float id = num ; for ( int id = num ; id < Factor Term' Expr' ; For-Update ) Block Stmt-List
+Factor -> num    =>    int id = num ; float id = num ; for ( int id = num ; id < num Term' Expr' ; For-Update ) Block Stmt-List
+Term' -> ε    =>    int id = num ; float id = num ; for ( int id = num ; id < num Expr' ; For-Update ) Block Stmt-List
+Expr' -> ε    =>    int id = num ; float id = num ; for ( int id = num ; id < num ; For-Update ) Block Stmt-List
+For-Update -> Assign-Stmt-NoSemi    =>    int id = num ; float id = num ; for ( int id = num ; id < num ; Assign-Stmt-NoSemi ) Block Stmt-List
+Assign-Stmt-NoSemi -> id = Expr    =>    int id = num ; float id = num ; for ( int id = num ; id < num ; id = Expr ) Block Stmt-List
+Expr -> Term Expr'    =>    int id = num ; float id = num ; for ( int id = num ; id < num ; id = Term Expr' ) Block Stmt-List
+Term -> Factor Term'    =>    int id = num ; float id = num ; for ( int id = num ; id < num ; id = Factor Term' Expr' ) Block Stmt-List
+Factor -> id    =>    int id = num ; float id = num ; for ( int id = num ; id < num ; id = id Term' Expr' ) Block Stmt-List
+Term' -> ε    =>    int id = num ; float id = num ; for ( int id = num ; id < num ; id = id Expr' ) Block Stmt-List
+Expr' -> + Term Expr'    =>    int id = num ; float id = num ; for ( int id = num ; id < num ; id = id + Term Expr' ) Block Stmt-List
+Term -> Factor Term'    =>    int id = num ; float id = num ; for ( int id = num ; id < num ; id = id + Factor Term' Expr' ) Block Stmt-List
+Factor -> num    =>    int id = num ; float id = num ; for ( int id = num ; id < num ; id = id + num Term' Expr' ) Block Stmt-List
+Term' -> ε    =>    int id = num ; float id = num ; for ( int id = num ; id < num ; id = id + num Expr' ) Block Stmt-List
+Expr' -> ε    =>    int id = num ; float id = num ; for ( int id = num ; id < num ; id = id + num ) Block Stmt-List
+Block -> { Stmt-List }    =>    int id = num ; float id = num ; for ( int id = num ; id < num ; id = id + num ) { Stmt-List } Stmt-List
+Stmt-List -> Stmt Stmt-List    =>    int id = num ; float id = num ; for ( int id = num ; id < num ; id = id + num ) { Stmt Stmt-List } Stmt-List
+Stmt -> Assign-Stmt    =>    int id = num ; float id = num ; for ( int id = num ; id < num ; id = id + num ) { Assign-Stmt Stmt-List } Stmt-List
+Assign-Stmt -> id = Expr ;    =>    int id = num ; float id = num ; for ( int id = num ; id < num ; id = id + num ) { id = Expr ; Stmt-List } Stmt-List
+Expr -> Term Expr'    =>    int id = num ; float id = num ; for ( int id = num ; id < num ; id = id + num ) { id = Term Expr' ; Stmt-List } Stmt-List
+Term -> Factor Term'    =>    int id = num ; float id = num ; for ( int id = num ; id < num ; id = id + num ) { id = Factor Term' Expr' ; Stmt-List } Stmt-List
+Factor -> id    =>    int id = num ; float id = num ; for ( int id = num ; id < num ; id = id + num ) { id = id Term' Expr' ; Stmt-List } Stmt-List
+Term' -> * Factor Term'    =>    int id = num ; float id = num ; for ( int id = num ; id < num ; id = id + num ) { id = id * Factor Term' Expr' ; Stmt-List } Stmt-List
+Factor -> num    =>    int id = num ; float id = num ; for ( int id = num ; id < num ; id = id + num ) { id = id * num Term' Expr' ; Stmt-List } Stmt-List
+Term' -> ε    =>    int id = num ; float id = num ; for ( int id = num ; id < num ; id = id + num ) { id = id * num Expr' ; Stmt-List } Stmt-List
+Expr' -> + Term Expr'    =>    int id = num ; float id = num ; for ( int id = num ; id < num ; id = id + num ) { id = id * num + Term Expr' ; Stmt-List } Stmt-List
+Term -> Factor Term'    =>    int id = num ; float id = num ; for ( int id = num ; id < num ; id = id + num ) { id = id * num + Factor Term' Expr' ; Stmt-List } Stmt-List
+Factor -> num    =>    int id = num ; float id = num ; for ( int id = num ; id < num ; id = id + num ) { id = id * num + num Term' Expr' ; Stmt-List } Stmt-List
+Term' -> ε    =>    int id = num ; float id = num ; for ( int id = num ; id < num ; id = id + num ) { id = id * num + num Expr' ; Stmt-List } Stmt-List
+Expr' -> ε    =>    int id = num ; float id = num ; for ( int id = num ; id < num ; id = id + num ) { id = id * num + num ; Stmt-List } Stmt-List
+Stmt-List -> Stmt Stmt-List    =>    int id = num ; float id = num ; for ( int id = num ; id < num ; id = id + num ) { id = id * num + num ; Stmt Stmt-List } Stmt-List
+Stmt -> Assign-Stmt    =>    int id = num ; float id = num ; for ( int id = num ; id < num ; id = id + num ) { id = id * num + num ; Assign-Stmt Stmt-List } Stmt-List
+Assign-Stmt -> id = Expr ;    =>    int id = num ; float id = num ; for ( int id = num ; id < num ; id = id + num ) { id = id * num + num ; id = Expr ; Stmt-List } Stmt-List
+Expr -> Term Expr'    =>    int id = num ; float id = num ; for ( int id = num ; id < num ; id = id + num ) { id = id * num + num ; id = Term Expr' ; Stmt-List } Stmt-List
+Term -> Factor Term'    =>    int id = num ; float id = num ; for ( int id = num ; id < num ; id = id + num ) { id = id * num + num ; id = Factor Term' Expr' ; Stmt-List } Stmt-List
+Factor -> id    =>    int id = num ; float id = num ; for ( int id = num ; id < num ; id = id + num ) { id = id * num + num ; id = id Term' Expr' ; Stmt-List } Stmt-List
+Term' -> ε    =>    int id = num ; float id = num ; for ( int id = num ; id < num ; id = id + num ) { id = id * num + num ; id = id Expr' ; Stmt-List } Stmt-List
+Expr' -> + Term Expr'    =>    int id = num ; float id = num ; for ( int id = num ; id < num ; id = id + num ) { id = id * num + num ; id = id + Term Expr' ; Stmt-List } Stmt-List
+Term -> Factor Term'    =>    int id = num ; float id = num ; for ( int id = num ; id < num ; id = id + num ) { id = id * num + num ; id = id + Factor Term' Expr' ; Stmt-List } Stmt-List
+Factor -> num    =>    int id = num ; float id = num ; for ( int id = num ; id < num ; id = id + num ) { id = id * num + num ; id = id + num Term' Expr' ; Stmt-List } Stmt-List
+Term' -> ε    =>    int id = num ; float id = num ; for ( int id = num ; id < num ; id = id + num ) { id = id * num + num ; id = id + num Expr' ; Stmt-List } Stmt-List
+Expr' -> ε    =>    int id = num ; float id = num ; for ( int id = num ; id < num ; id = id + num ) { id = id * num + num ; id = id + num ; Stmt-List } Stmt-List
+Stmt-List -> ε    =>    int id = num ; float id = num ; for ( int id = num ; id < num ; id = id + num ) { id = id * num + num ; id = id + num ; } Stmt-List
+Stmt-List -> ε    =>    int id = num ; float id = num ; for ( int id = num ; id < num ; id = id + num ) { id = id * num + num ; id = id + num ; }
+
+================ PHASE 2: SYNTAX ERRORS ================
+(none) -- input is syntactically valid.
+
+================ PHASE 2: PARSED PROGRAM (AST) ================
+int x = 5;    [line 1]
+float y = 2.5;    [line 2]
+for (int i = 0; (i < 10); i = (i + 1))    [line 4]
+  {
+    x = ((x * 2) + 1);    [line 5]
+    y = (y + 0.5);    [line 6]
+  }
+
+================ PHASE 3: SYMBOL TABLE ================
+name: x   type: int   declared at line 1
+name: y   type: float   declared at line 2
+name: i   type: int   declared at line 4
+
+================ PHASE 3: SEMANTIC ERRORS ================
+(none) -- no semantic errors detected.
+

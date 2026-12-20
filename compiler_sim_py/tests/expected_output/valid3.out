@@ -1,0 +1,150 @@
+
+================ SOURCE FILE: tests/valid3.c ================
+int a = 2;
+int b = 3;
+int c = 0;
+
+{
+    c = (a + b) * (a - b);
+    c = c / 2;
+}
+
+
+================ PHASE 1: TOKEN STREAM ================
+[1:1]  KW_INT  'int'
+[1:5]  ID  'a'
+[1:7]  ASSIGN  '='
+[1:9]  NUM_INT  '2'
+[1:10]  SEMI  ';'
+[2:1]  KW_INT  'int'
+[2:5]  ID  'b'
+[2:7]  ASSIGN  '='
+[2:9]  NUM_INT  '3'
+[2:10]  SEMI  ';'
+[3:1]  KW_INT  'int'
+[3:5]  ID  'c'
+[3:7]  ASSIGN  '='
+[3:9]  NUM_INT  '0'
+[3:10]  SEMI  ';'
+[5:1]  LBRACE  '{'
+[6:5]  ID  'c'
+[6:7]  ASSIGN  '='
+[6:9]  LPAREN  '('
+[6:10]  ID  'a'
+[6:12]  PLUS  '+'
+[6:14]  ID  'b'
+[6:15]  RPAREN  ')'
+[6:17]  STAR  '*'
+[6:19]  LPAREN  '('
+[6:20]  ID  'a'
+[6:22]  MINUS  '-'
+[6:24]  ID  'b'
+[6:25]  RPAREN  ')'
+[6:26]  SEMI  ';'
+[7:5]  ID  'c'
+[7:7]  ASSIGN  '='
+[7:9]  ID  'c'
+[7:11]  SLASH  '/'
+[7:13]  NUM_INT  '2'
+[7:14]  SEMI  ';'
+[8:1]  RBRACE  '}'
+
+================ PHASE 1: LEXICAL ERRORS ================
+(none)
+
+================ PHASE 2: LEFT-MOST DERIVATION ================
+Program -> Stmt-List    =>    Stmt-List
+Stmt-List -> Stmt Stmt-List    =>    Stmt Stmt-List
+Stmt -> Decl-Stmt    =>    Decl-Stmt Stmt-List
+Decl-Stmt -> Type id Decl-Tail ;    =>    Type id Decl-Tail ; Stmt-List
+Type -> int    =>    int id Decl-Tail ; Stmt-List
+Decl-Tail -> = Expr    =>    int id = Expr ; Stmt-List
+Expr -> Term Expr'    =>    int id = Term Expr' ; Stmt-List
+Term -> Factor Term'    =>    int id = Factor Term' Expr' ; Stmt-List
+Factor -> num    =>    int id = num Term' Expr' ; Stmt-List
+Term' -> ε    =>    int id = num Expr' ; Stmt-List
+Expr' -> ε    =>    int id = num ; Stmt-List
+Stmt-List -> Stmt Stmt-List    =>    int id = num ; Stmt Stmt-List
+Stmt -> Decl-Stmt    =>    int id = num ; Decl-Stmt Stmt-List
+Decl-Stmt -> Type id Decl-Tail ;    =>    int id = num ; Type id Decl-Tail ; Stmt-List
+Type -> int    =>    int id = num ; int id Decl-Tail ; Stmt-List
+Decl-Tail -> = Expr    =>    int id = num ; int id = Expr ; Stmt-List
+Expr -> Term Expr'    =>    int id = num ; int id = Term Expr' ; Stmt-List
+Term -> Factor Term'    =>    int id = num ; int id = Factor Term' Expr' ; Stmt-List
+Factor -> num    =>    int id = num ; int id = num Term' Expr' ; Stmt-List
+Term' -> ε    =>    int id = num ; int id = num Expr' ; Stmt-List
+Expr' -> ε    =>    int id = num ; int id = num ; Stmt-List
+Stmt-List -> Stmt Stmt-List    =>    int id = num ; int id = num ; Stmt Stmt-List
+Stmt -> Decl-Stmt    =>    int id = num ; int id = num ; Decl-Stmt Stmt-List
+Decl-Stmt -> Type id Decl-Tail ;    =>    int id = num ; int id = num ; Type id Decl-Tail ; Stmt-List
+Type -> int    =>    int id = num ; int id = num ; int id Decl-Tail ; Stmt-List
+Decl-Tail -> = Expr    =>    int id = num ; int id = num ; int id = Expr ; Stmt-List
+Expr -> Term Expr'    =>    int id = num ; int id = num ; int id = Term Expr' ; Stmt-List
+Term -> Factor Term'    =>    int id = num ; int id = num ; int id = Factor Term' Expr' ; Stmt-List
+Factor -> num    =>    int id = num ; int id = num ; int id = num Term' Expr' ; Stmt-List
+Term' -> ε    =>    int id = num ; int id = num ; int id = num Expr' ; Stmt-List
+Expr' -> ε    =>    int id = num ; int id = num ; int id = num ; Stmt-List
+Stmt-List -> Stmt Stmt-List    =>    int id = num ; int id = num ; int id = num ; Stmt Stmt-List
+Stmt -> Block    =>    int id = num ; int id = num ; int id = num ; Block Stmt-List
+Block -> { Stmt-List }    =>    int id = num ; int id = num ; int id = num ; { Stmt-List } Stmt-List
+Stmt-List -> Stmt Stmt-List    =>    int id = num ; int id = num ; int id = num ; { Stmt Stmt-List } Stmt-List
+Stmt -> Assign-Stmt    =>    int id = num ; int id = num ; int id = num ; { Assign-Stmt Stmt-List } Stmt-List
+Assign-Stmt -> id = Expr ;    =>    int id = num ; int id = num ; int id = num ; { id = Expr ; Stmt-List } Stmt-List
+Expr -> Term Expr'    =>    int id = num ; int id = num ; int id = num ; { id = Term Expr' ; Stmt-List } Stmt-List
+Term -> Factor Term'    =>    int id = num ; int id = num ; int id = num ; { id = Factor Term' Expr' ; Stmt-List } Stmt-List
+Factor -> ( Expr )    =>    int id = num ; int id = num ; int id = num ; { id = ( Expr ) Term' Expr' ; Stmt-List } Stmt-List
+Expr -> Term Expr'    =>    int id = num ; int id = num ; int id = num ; { id = ( Term Expr' ) Term' Expr' ; Stmt-List } Stmt-List
+Term -> Factor Term'    =>    int id = num ; int id = num ; int id = num ; { id = ( Factor Term' Expr' ) Term' Expr' ; Stmt-List } Stmt-List
+Factor -> id    =>    int id = num ; int id = num ; int id = num ; { id = ( id Term' Expr' ) Term' Expr' ; Stmt-List } Stmt-List
+Term' -> ε    =>    int id = num ; int id = num ; int id = num ; { id = ( id Expr' ) Term' Expr' ; Stmt-List } Stmt-List
+Expr' -> + Term Expr'    =>    int id = num ; int id = num ; int id = num ; { id = ( id + Term Expr' ) Term' Expr' ; Stmt-List } Stmt-List
+Term -> Factor Term'    =>    int id = num ; int id = num ; int id = num ; { id = ( id + Factor Term' Expr' ) Term' Expr' ; Stmt-List } Stmt-List
+Factor -> id    =>    int id = num ; int id = num ; int id = num ; { id = ( id + id Term' Expr' ) Term' Expr' ; Stmt-List } Stmt-List
+Term' -> ε    =>    int id = num ; int id = num ; int id = num ; { id = ( id + id Expr' ) Term' Expr' ; Stmt-List } Stmt-List
+Expr' -> ε    =>    int id = num ; int id = num ; int id = num ; { id = ( id + id ) Term' Expr' ; Stmt-List } Stmt-List
+Term' -> * Factor Term'    =>    int id = num ; int id = num ; int id = num ; { id = ( id + id ) * Factor Term' Expr' ; Stmt-List } Stmt-List
+Factor -> ( Expr )    =>    int id = num ; int id = num ; int id = num ; { id = ( id + id ) * ( Expr ) Term' Expr' ; Stmt-List } Stmt-List
+Expr -> Term Expr'    =>    int id = num ; int id = num ; int id = num ; { id = ( id + id ) * ( Term Expr' ) Term' Expr' ; Stmt-List } Stmt-List
+Term -> Factor Term'    =>    int id = num ; int id = num ; int id = num ; { id = ( id + id ) * ( Factor Term' Expr' ) Term' Expr' ; Stmt-List } Stmt-List
+Factor -> id    =>    int id = num ; int id = num ; int id = num ; { id = ( id + id ) * ( id Term' Expr' ) Term' Expr' ; Stmt-List } Stmt-List
+Term' -> ε    =>    int id = num ; int id = num ; int id = num ; { id = ( id + id ) * ( id Expr' ) Term' Expr' ; Stmt-List } Stmt-List
+Expr' -> - Term Expr'    =>    int id = num ; int id = num ; int id = num ; { id = ( id + id ) * ( id - Term Expr' ) Term' Expr' ; Stmt-List } Stmt-List
+Term -> Factor Term'    =>    int id = num ; int id = num ; int id = num ; { id = ( id + id ) * ( id - Factor Term' Expr' ) Term' Expr' ; Stmt-List } Stmt-List
+Factor -> id    =>    int id = num ; int id = num ; int id = num ; { id = ( id + id ) * ( id - id Term' Expr' ) Term' Expr' ; Stmt-List } Stmt-List
+Term' -> ε    =>    int id = num ; int id = num ; int id = num ; { id = ( id + id ) * ( id - id Expr' ) Term' Expr' ; Stmt-List } Stmt-List
+Expr' -> ε    =>    int id = num ; int id = num ; int id = num ; { id = ( id + id ) * ( id - id ) Term' Expr' ; Stmt-List } Stmt-List
+Term' -> ε    =>    int id = num ; int id = num ; int id = num ; { id = ( id + id ) * ( id - id ) Expr' ; Stmt-List } Stmt-List
+Expr' -> ε    =>    int id = num ; int id = num ; int id = num ; { id = ( id + id ) * ( id - id ) ; Stmt-List } Stmt-List
+Stmt-List -> Stmt Stmt-List    =>    int id = num ; int id = num ; int id = num ; { id = ( id + id ) * ( id - id ) ; Stmt Stmt-List } Stmt-List
+Stmt -> Assign-Stmt    =>    int id = num ; int id = num ; int id = num ; { id = ( id + id ) * ( id - id ) ; Assign-Stmt Stmt-List } Stmt-List
+Assign-Stmt -> id = Expr ;    =>    int id = num ; int id = num ; int id = num ; { id = ( id + id ) * ( id - id ) ; id = Expr ; Stmt-List } Stmt-List
+Expr -> Term Expr'    =>    int id = num ; int id = num ; int id = num ; { id = ( id + id ) * ( id - id ) ; id = Term Expr' ; Stmt-List } Stmt-List
+Term -> Factor Term'    =>    int id = num ; int id = num ; int id = num ; { id = ( id + id ) * ( id - id ) ; id = Factor Term' Expr' ; Stmt-List } Stmt-List
+Factor -> id    =>    int id = num ; int id = num ; int id = num ; { id = ( id + id ) * ( id - id ) ; id = id Term' Expr' ; Stmt-List } Stmt-List
+Term' -> / Factor Term'    =>    int id = num ; int id = num ; int id = num ; { id = ( id + id ) * ( id - id ) ; id = id / Factor Term' Expr' ; Stmt-List } Stmt-List
+Factor -> num    =>    int id = num ; int id = num ; int id = num ; { id = ( id + id ) * ( id - id ) ; id = id / num Term' Expr' ; Stmt-List } Stmt-List
+Term' -> ε    =>    int id = num ; int id = num ; int id = num ; { id = ( id + id ) * ( id - id ) ; id = id / num Expr' ; Stmt-List } Stmt-List
+Expr' -> ε    =>    int id = num ; int id = num ; int id = num ; { id = ( id + id ) * ( id - id ) ; id = id / num ; Stmt-List } Stmt-List
+Stmt-List -> ε    =>    int id = num ; int id = num ; int id = num ; { id = ( id + id ) * ( id - id ) ; id = id / num ; } Stmt-List
+Stmt-List -> ε    =>    int id = num ; int id = num ; int id = num ; { id = ( id + id ) * ( id - id ) ; id = id / num ; }
+
+================ PHASE 2: SYNTAX ERRORS ================
+(none) -- input is syntactically valid.
+
+================ PHASE 2: PARSED PROGRAM (AST) ================
+int a = 2;    [line 1]
+int b = 3;    [line 2]
+int c = 0;    [line 3]
+{
+  c = ((a + b) * (a - b));    [line 6]
+  c = (c / 2);    [line 7]
+}
+
+================ PHASE 3: SYMBOL TABLE ================
+name: a   type: int   declared at line 1
+name: b   type: int   declared at line 2
+name: c   type: int   declared at line 3
+
+================ PHASE 3: SEMANTIC ERRORS ================
+(none) -- no semantic errors detected.
+
